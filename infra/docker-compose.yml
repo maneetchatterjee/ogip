@@ -1,0 +1,62 @@
+services:
+  backend:
+    build:
+      context: ../backend
+    container_name: ogip-backend
+    env_file:
+      - ../.env
+    environment:
+      RELATIONAL_DATABASE_URL: postgresql+psycopg://ogip:ogip@postgres:5432/ogip
+      TIMESERIES_DATABASE_URL: postgresql+psycopg://ogip:ogip@timescaledb:5432/ogip_timeseries
+      REDIS_URL: redis://redis:6379/0
+    ports:
+      - "8000:8000"
+    depends_on:
+      - postgres
+      - timescaledb
+      - redis
+
+  frontend:
+    build:
+      context: ../frontend
+    container_name: ogip-frontend
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:8000/api/v1
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+  postgres:
+    image: postgres:16
+    container_name: ogip-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-ogip}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ogip}
+      POSTGRES_DB: ${POSTGRES_DB:-ogip}
+    ports:
+      - "5432:5432"
+    volumes:
+      - ogip_postgres_data:/var/lib/postgresql/data
+
+  timescaledb:
+    image: timescale/timescaledb:latest-pg16
+    container_name: ogip-timescaledb
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-ogip}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ogip}
+      POSTGRES_DB: ${TIMESERIES_DB:-ogip_timeseries}
+    ports:
+      - "5433:5432"
+    volumes:
+      - ogip_timescale_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7
+    container_name: ogip-redis
+    ports:
+      - "6379:6379"
+
+volumes:
+  ogip_postgres_data:
+  ogip_timescale_data:
