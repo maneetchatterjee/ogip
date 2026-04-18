@@ -39,7 +39,7 @@ def rolling_pearson(
     """Compute rolling Pearson correlation with fixed-size window."""
 
     if window_size < 2:
-        raise ValueError("window_size must be >= 2")
+        raise ValueError("window_size must be at least 2")
 
     results: list[CorrelationPoint] = []
     left_window: deque[float] = deque(maxlen=window_size)

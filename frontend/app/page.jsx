@@ -1,4 +1,4 @@
-import LiveTimeseries from "../components/live_timeseries";
+import LiveTimeSeries from "../components/LiveTimeseries";
 import { getJson } from "../lib/api";
 
 export default async function DashboardPage() {
@@ -20,7 +20,7 @@ export default async function DashboardPage() {
           <p className="text-2xl font-semibold">{events.length}</p>
         </div>
       </section>
-      <LiveTimeseries symbol="BTCUSD" title="BTCUSD Live Price (Polling)" pollSeconds={10} />
+      <LiveTimeSeries symbol="BTCUSD" title="BTCUSD Live Price (Polling)" pollSeconds={10} />
     </main>
   );
 }

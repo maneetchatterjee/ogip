@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import TimeseriesChart from "../../components/timeseries_chart";
+import TimeSeriesChart from "../../components/TimeSeriesChart";
 import { API_BASE } from "../../lib/api";
 
 export default function CorrelationPage() {
@@ -57,7 +57,7 @@ export default function CorrelationPage() {
 
           <div className="card">
             <h3 className="mb-2 text-lg font-semibold">Rolling Correlation</h3>
-            <TimeseriesChart
+            <TimeSeriesChart
               data={(result.rolling || []).map((row) => ({
                 timestamp: new Date(row.timestamp).toLocaleTimeString(),
                 value: row.value,

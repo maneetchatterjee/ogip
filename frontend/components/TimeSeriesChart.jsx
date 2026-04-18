@@ -2,7 +2,7 @@
 
 import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
-export default function TimeseriesChart({ data, label, color = "#60a5fa" }) {
+export default function TimeSeriesChart({ data, label, color = "#60a5fa" }) {
   return (
     <div className="h-72 w-full">
       <ResponsiveContainer width="100%" height="100%">

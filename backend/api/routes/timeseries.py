@@ -12,17 +12,46 @@ from schemas.timeseries import TimeSeriesCreate, TimeSeriesRead
 router = APIRouter(prefix="/timeseries", tags=["timeseries"])
 
 
-@router.get("", response_model=list[TimeSeriesRead] | dict[str, float | str])
+def _base_aggregation_response(asset_symbol: str, metric: str, aggregation: str) -> dict[str, object]:
+    return {
+        "asset_symbol": asset_symbol.upper(),
+        "metric": metric,
+        "aggregation": aggregation,
+        "value": 0.0,
+        "trend": None,
+        "points": [],
+    }
+
+
+@router.get("", response_model=list[TimeSeriesRead])
 def query_timeseries(
     asset_symbol: str,
     metric: str = "price",
     start_at: datetime | None = None,
     end_at: datetime | None = None,
-    aggregation: str = "none",
+    db: Session = Depends(get_timeseries_session),
+) -> list[TimeSeriesData]:
+    """Query raw time-series points."""
+
+    query = select(TimeSeriesData).where(TimeSeriesData.asset_symbol == asset_symbol.upper(), TimeSeriesData.metric == metric)
+    if start_at:
+        query = query.where(TimeSeriesData.timestamp >= start_at)
+    if end_at:
+        query = query.where(TimeSeriesData.timestamp <= end_at)
+    return list(db.scalars(query.order_by(TimeSeriesData.timestamp.asc())))
+
+
+@router.get("/aggregate")
+def aggregate_timeseries(
+    asset_symbol: str,
+    metric: str = "price",
+    start_at: datetime | None = None,
+    end_at: datetime | None = None,
+    aggregation: str = "avg",
     bucket_minutes: int = 60,
     db: Session = Depends(get_timeseries_session),
-) -> list[TimeSeriesData] | dict[str, float | str]:
-    """Query time-series points with optional aggregation."""
+) -> dict[str, object]:
+    """Aggregate time-series points with a consistent response schema."""
 
     query = select(TimeSeriesData).where(TimeSeriesData.asset_symbol == asset_symbol.upper(), TimeSeriesData.metric == metric)
     if start_at:
@@ -32,17 +61,17 @@ def query_timeseries(
 
     points = list(db.scalars(query.order_by(TimeSeriesData.timestamp.asc())))
 
-    if aggregation == "none":
-        return points
-
     values = [p.value for p in points]
+    response = _base_aggregation_response(asset_symbol, metric, aggregation)
     if not values:
-        return {"aggregation": aggregation, "value": 0.0}
+        return response
 
     if aggregation == "avg":
-        return {"aggregation": "avg", "value": sum(values) / len(values)}
+        response["value"] = sum(values) / len(values)
+        return response
     if aggregation == "sum":
-        return {"aggregation": "sum", "value": sum(values)}
+        response["value"] = sum(values)
+        return response
     if aggregation == "trend":
         trend = "flat"
         if len(values) > 1:
@@ -51,7 +80,9 @@ def query_timeseries(
                 trend = "up"
             elif delta < 0:
                 trend = "down"
-        return {"aggregation": "trend", "value": float(values[-1]), "trend": trend}
+        response["value"] = float(values[-1])
+        response["trend"] = trend
+        return response
 
     if aggregation == "bucket_avg":
         grouped: dict[datetime, list[float]] = defaultdict(list)
@@ -59,19 +90,16 @@ def query_timeseries(
             minute_bucket = point.timestamp.replace(second=0, microsecond=0)
             minute_bucket = minute_bucket - timedelta(minutes=minute_bucket.minute % bucket_minutes)
             grouped[minute_bucket].append(point.value)
-        return [
-            TimeSeriesRead(
-                id=index + 1,
-                asset_symbol=asset_symbol.upper(),
-                metric=f"{metric}_avg",
-                value=sum(bucket_values) / len(bucket_values),
-                timestamp=bucket,
-                source="computed",
-            )
-            for index, (bucket, bucket_values) in enumerate(sorted(grouped.items(), key=lambda item: item[0]))
+        response["points"] = [
+            {
+                "timestamp": bucket.isoformat(),
+                "value": sum(bucket_values) / len(bucket_values),
+            }
+            for bucket, bucket_values in sorted(grouped.items(), key=lambda item: item[0])
         ]
+        return response
 
-    return {"aggregation": aggregation, "value": 0.0}
+    return response
 
 
 @router.post("", response_model=TimeSeriesRead)

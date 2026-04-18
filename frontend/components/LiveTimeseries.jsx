@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import TimeseriesChart from "./timeseries_chart";
+import TimeSeriesChart from "./TimeSeriesChart";
 import { API_BASE } from "../lib/api";
 
-export default function LiveTimeseries({ symbol, metric = "price", pollSeconds = 15, title }) {
+export default function LiveTimeSeries({ symbol, metric = "price", pollSeconds = 15, title }) {
   const [data, setData] = useState([]);
   const [error, setError] = useState("");
 
@@ -22,7 +22,7 @@ export default function LiveTimeseries({ symbol, metric = "price", pollSeconds =
           setData(
             rows.map((row) => ({
               timestamp: new Date(row.timestamp).toLocaleTimeString(),
-              value: Number(row.value.toFixed(2)),
+              value: Math.round(row.value * 100) / 100,
             }))
           );
           setError("");
@@ -45,7 +45,7 @@ export default function LiveTimeseries({ symbol, metric = "price", pollSeconds =
   return (
     <div className="card">
       <h3 className="mb-2 text-lg font-semibold">{title}</h3>
-      {error ? <p className="text-red-400">{error}</p> : <TimeseriesChart data={data} label={`${symbol} ${metric}`} />}
+      {error ? <p className="text-red-400">{error}</p> : <TimeSeriesChart data={data} label={`${symbol} ${metric}`} />}
     </div>
   );
 }

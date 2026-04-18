@@ -17,7 +17,7 @@ curl "http://localhost:8000/api/v1/timeseries?asset_symbol=BTCUSD&metric=price"
 ## Aggregation
 
 ```bash
-curl "http://localhost:8000/api/v1/timeseries?asset_symbol=AAPL&metric=price&aggregation=avg"
+curl "http://localhost:8000/api/v1/timeseries/aggregate?asset_symbol=AAPL&metric=price&aggregation=avg"
 ```
 
 ## Macro

@@ -23,11 +23,12 @@ from data_pipeline.sources.stocks import StockSource
 def run_ingestion(relational_database_url: str, timeseries_database_url: str) -> None:
     """Run one ingestion cycle across all configured connectors."""
 
-    relational_engine = create_engine(relational_database_url, pool_pre_ping=True)
-    timeseries_engine = create_engine(timeseries_database_url, pool_pre_ping=True)
+    def build_session_factory(database_url: str) -> sessionmaker[Session]:
+        engine = create_engine(database_url, pool_pre_ping=True)
+        return sessionmaker(bind=engine, autoflush=False, autocommit=False, class_=Session)
 
-    relational_session_factory = sessionmaker(bind=relational_engine, autoflush=False, autocommit=False, class_=Session)
-    timeseries_session_factory = sessionmaker(bind=timeseries_engine, autoflush=False, autocommit=False, class_=Session)
+    relational_session_factory = build_session_factory(relational_database_url)
+    timeseries_session_factory = build_session_factory(timeseries_database_url)
 
     now = datetime.now(UTC)
 
