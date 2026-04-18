@@ -35,13 +35,13 @@ OGIP is an open-source, modular global intelligence platform for finance, macroe
 1. Copy env template:
 
 ```bash
-cp /home/runner/work/ogip/ogip/.env.example /home/runner/work/ogip/ogip/.env
+cp .env.example .env
 ```
 
 2. Start all services:
 
 ```bash
-docker compose -f /home/runner/work/ogip/ogip/infra/docker-compose.yml up --build
+docker compose -f infra/docker-compose.yml up --build
 ```
 
 3. Open:
@@ -53,8 +53,7 @@ docker compose -f /home/runner/work/ogip/ogip/infra/docker-compose.yml up --buil
 ## Running ingestion job manually
 
 ```bash
-cd /home/runner/work/ogip/ogip
-PYTHONPATH=/home/runner/work/ogip/ogip python -m data_pipeline.jobs.ingest_job
+PYTHONPATH=$(pwd) python -m data_pipeline.jobs.ingest_job
 ```
 
 ## Environment variables
@@ -68,11 +67,11 @@ PYTHONPATH=/home/runner/work/ogip/ogip python -m data_pipeline.jobs.ingest_job
 
 ## API usage
 
-See `/home/runner/work/ogip/ogip/docs/api_examples.md`.
+See `docs/api_examples.md`.
 
 ## Architecture diagram
 
-See `/home/runner/work/ogip/ogip/docs/architecture.md`.
+See `docs/architecture.md`.
 
 ## Planned extensions
 

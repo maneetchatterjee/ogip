@@ -31,9 +31,9 @@ services:
     image: postgres:16
     container_name: ogip-postgres
     environment:
-      POSTGRES_USER: ogip
-      POSTGRES_PASSWORD: ogip
-      POSTGRES_DB: ogip
+      POSTGRES_USER: ${POSTGRES_USER:-ogip}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ogip}
+      POSTGRES_DB: ${POSTGRES_DB:-ogip}
     ports:
       - "5432:5432"
     volumes:
@@ -43,9 +43,9 @@ services:
     image: timescale/timescaledb:latest-pg16
     container_name: ogip-timescaledb
     environment:
-      POSTGRES_USER: ogip
-      POSTGRES_PASSWORD: ogip
-      POSTGRES_DB: ogip_timeseries
+      POSTGRES_USER: ${POSTGRES_USER:-ogip}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ogip}
+      POSTGRES_DB: ${TIMESERIES_DB:-ogip_timeseries}
     ports:
       - "5433:5432"
     volumes:
